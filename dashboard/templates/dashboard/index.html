@@ -508,15 +508,20 @@
         });
 
         // Create lines between points in the same cluster
-        Object.values(clusters).forEach(pts => {
-            for (let i = 0; i < pts.length - 1; i++) {
-                clusterArcs.push({
-                    startLat: pts[i].lat, startLng: pts[i].lng,
-                    endLat: pts[i+1].lat, endLng: pts[i+1].lng,
-                    color: pts[i].color
-                });
-            }
-        });
+       Object.values(clusters).forEach(pts => {
+    // Only draw lines if at least one point in the cluster is Severe
+    const hasSevereThreat = pts.some(p => p.severity === 'CRITICAL' || p.severity === 'WARNING');
+    
+    if (hasSevereThreat) {
+        for (let i = 0; i < pts.length - 1; i++) {
+            clusterArcs.push({
+                startLat: pts[i].lat, startLng: pts[i].lng,
+                endLat: pts[i+1].lat, endLng: pts[i+1].lng,
+                color: pts[i].color
+            });
+        }
+    }
+});
 
         // Fallback: if no clusters found, chain all points
         if (clusterArcs.length === 0 && globeData.length >= 2) {

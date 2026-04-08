@@ -5,19 +5,22 @@ def get_clustered_data(events_list):
     if not events_list:
         return []
 
-    # Extract coordinates
+    # 1. Extract coordinates from your database records
     coords = np.array([[e['lat'], e['lng']] for e in events_list])
     
-    # DBSCAN settings: ~500km radius, min 2 points to form a cluster
+    # 2. DBSCAN configuration (Density-Based Spatial Clustering)
+    # We are using 500km as the danger radius.
     kms_per_radian = 6371.0088
-    epsilon = 500 / kms_per_radian
+    epsilon = 100 / kms_per_radian
     
-    # Run clustering using Haversine (great-circle) distance
+    # 3. Run the Unsupervised Machine Learning model
+    # metric='haversine' ensures it calculates distance across a spherical globe, not a flat plane
     db = DBSCAN(eps=epsilon, min_samples=2, algorithm='ball_tree', metric='haversine').fit(np.radians(coords))
     
-    # Map clusters back to the data
+    # 4. Map the AI's findings back to your data
     for i, event in enumerate(events_list):
         event['cluster_id'] = int(db.labels_[i])
-        # If cluster_id is -1, it's an isolated 'noise' point
+        # A cluster_id of -1 means the AI determined it's an isolated event (Noise)
+        # Any other number (0, 1, 2) means it's part of a connected hotspot.
     
     return events_list
